@@ -5,10 +5,7 @@ import { useReactFlow } from '@xyflow/react'
 import { useWorkspaceStore, getActiveView, isFocalScopeElement } from '@/store/workspace'
 import { computeCascadeImpact } from '@/store/workspace-helpers'
 import { formatImpactSummary } from '@/lib/impactMessage'
-import { serializeRoot } from '@/lib/includeWriteback'
-import { saveDSLFile, openDSLFile, writeSidecarToHandle } from '@/lib/fileIO'
-import { isWorkspaceLinked, writeLinkedWorkspace } from '@/lib/workspaceSave'
-import { extractSidecar, serializeSidecar } from '@/lib/sidecar'
+import { openDSLFile } from '@/lib/fileIO'
 import { createLogger } from '@/lib/logger'
 import { fitContentNodesToViewport } from '@/lib/fitViewport'
 import { parseWorkspaceDocument } from '@/lib/workspaceDocument'
@@ -102,24 +99,6 @@ const GLOBAL_SHORTCUTS: Record<string, KeyHandler> = {
     if (store.workspace && store.activeViewKey) {
       const view = editingView(store.workspace, store.activeViewKey, store.rendererMode)
       if (view) store.selectElements(view.elements.map(el => el.id))
-    }
-  },
-  'mod+s': async (store) => {
-    if (store.workspace) {
-      try {
-        // Same rule as the Save button: write a linked workspace in place;
-        // only an unlinked one goes through the picker / download (TEA-339).
-        if (isWorkspaceLinked(store.activeWorkspaceFilename)) {
-          await writeLinkedWorkspace(store.workspace, store.activeWorkspaceFilename)
-        } else {
-          const dsl = serializeRoot(store.workspace)
-          if (!await saveDSLFile(dsl, `${store.workspace.name ?? 'workspace'}.dsl`)) return
-          const sidecar = extractSidecar(store.workspace) ?? { version: 1 as const, views: {} }
-          await writeSidecarToHandle(serializeSidecar(sidecar))
-        }
-      } catch (error) {
-        announce(error instanceof Error ? error.message : 'Save failed')
-      }
     }
   },
   'mod+o': (store) => {

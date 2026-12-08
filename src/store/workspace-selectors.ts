@@ -98,6 +98,10 @@ function findChildView(workspace: Workspace, elementId: string, currentViewKey?:
   const element = findElementHelper(workspace, elementId)
   if (!element) return undefined
 
+  // Uma referência explícita permite aprofundar componentes em visões de código.
+  const linkedView = element.properties?.['orca.drillView']
+  if (linkedView) return allViewsOf(workspace).find(v => v.key === linkedView && v.key !== currentViewKey)
+
   if (element.type === 'softwareSystem') {
     const container = workspace.views.containerViews.find(v => v.softwareSystemId === elementId)
     if (container) return container

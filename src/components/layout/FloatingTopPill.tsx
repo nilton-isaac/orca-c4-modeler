@@ -9,9 +9,8 @@ import { serializeRoot } from '@/lib/includeWriteback'
 import { createBlankWorkspace } from '@/lib/templates'
 import { saveDSLFile } from '@/lib/fileIO'
 import { announce } from '@/lib/announce'
-import SaveIndicator from '@/components/layout/SaveIndicator'
 import ViewSwitcher, { ViewSwitcherPanel } from '@/components/layout/ViewSwitcher'
-import { LEVEL_BADGE } from '@/components/layout/viewLabels'
+import { displayLevel } from '@/components/layout/viewLabels'
 import {
   Download,
   Command,
@@ -147,7 +146,7 @@ export default function FloatingTopPill() {
     const views = getAllViews(workspace)
     const activeView = views.find((v) => v.key === activeViewKey)
     const viewTitle = activeView?.title ?? activeViewKey ?? ''
-    const viewType = activeView ? ` (${LEVEL_BADGE[activeView.type] ?? activeView.type})` : ''
+    const viewType = activeView ? ` (${displayLevel(activeView)})` : ''
     const parts = viewTitle
       ? [`${viewTitle}${viewType}`, wsName]
       : [wsName]
@@ -340,7 +339,7 @@ export default function FloatingTopPill() {
         />
 
         {/* Save status indicator */}
-        <SaveIndicator />
+        {/* O Orca apresenta o estado e executa o salvamento do documento. */}
 
         {/* Mobile: hamburger / Desktop: action buttons */}
         {isMobile ? (

@@ -85,6 +85,22 @@ describe('ViewSwitcher (trigger)', () => {
 })
 
 describe('ViewSwitcherPanel', () => {
+  it('limits large lists while keeping every view searchable and reachable', () => {
+    const manyViews: View[] = Array.from({ length: 130 }, (_, i) => ({
+      type: 'systemLandscape', key: `view${i}`, title: `Visão ${i}`,
+      elements: [], relationships: [],
+    }))
+    useWorkspaceStore.getState().loadWorkspace(makeWs({ systemLandscapeViews: manyViews, systemContextViews: [] }))
+    render(<ViewSwitcherPanel onClose={noop} onShowCreateView={noop} />)
+    expect(screen.getByText('Mostrando 60 de 130 visões')).toBeTruthy()
+    expect(screen.queryByText('Visão 129')).toBeNull()
+    fireEvent.click(screen.getByText('Mostrar mais visões'))
+    expect(screen.getByText('Mostrando 120 de 130 visões')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Buscar visão'), { target: { value: 'Visão 129' } })
+    expect(screen.getByText('Visão 129')).toBeTruthy()
+    expect(screen.getByText('Mostrando 1 de 1 visões')).toBeTruthy()
+  })
+
   it('returns null when no workspace is loaded', () => {
     const { container } = render(<ViewSwitcherPanel onClose={noop} onShowCreateView={noop} />)
     expect(container.firstChild).toBeNull()

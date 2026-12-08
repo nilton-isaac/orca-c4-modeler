@@ -19,3 +19,9 @@ export const LEVEL_BADGE: Record<string, string> = {
   dynamic: 'Dyn',
   deployment: 'Dep',
 }
+
+/** Convenção Orca: uma visão de componentes titulada Nível 4 representa código. */
+export function displayLevel(view: { type: string; title?: string }): string {
+  if (view.type === 'component' && /^\s*(?:nível|nivel|level|l)\s*4(?:\b|\s|[—:-])/i.test(view.title ?? '')) return 'L4'
+  return LEVEL_BADGE[view.type] ?? view.type.slice(0, 2).toUpperCase()
+}

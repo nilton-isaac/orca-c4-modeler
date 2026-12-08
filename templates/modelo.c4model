@@ -1,0 +1,6 @@
+{
+  "format": "orca-c4-model",
+  "version": 1,
+  "dsl": "workspace \"Minha arquitetura\" {\n    model {\n        usuario = person \"Usuário\" \"Utiliza o sistema\"\n        sistema = softwareSystem \"Sistema\" \"Sistema principal\"\n        usuario -> sistema \"Utiliza\"\n    }\n    views {\n        systemContext sistema \"Contexto\" {\n            include *\n            autoLayout lr\n        }\n    }\n}\n",
+  "layout": null
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useWorkspaceStore, getAllViews } from '@/store/workspace'
 import type { View } from '@/types/model'
-import { VIEW_TYPE_LABELS, LEVEL_BADGE } from './viewLabels'
+import { VIEW_TYPE_LABELS, displayLevel } from './viewLabels'
 import {
   ChevronDown,
   Plus,
@@ -81,7 +81,7 @@ export default function ViewSwitcher({ isMobile, open, onToggle }: ViewSwitcherP
                 flexShrink: 0,
               }}
             >
-              {LEVEL_BADGE[activeView.type] ?? ''}
+              {displayLevel(activeView)}
             </span>
           )}
           <ChevronDown size={12} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
@@ -103,14 +103,19 @@ export function ViewSwitcherPanel({ onClose, onShowCreateView }: { onClose: () =
 
   const [renamingViewKey, setRenamingViewKey] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
+  const [viewSearch, setViewSearch] = useState('')
+  const [visibleCount, setVisibleCount] = useState(60)
 
   if (!workspace) return null
 
   const views = getAllViews(workspace)
 
-  const viewsByType = views.reduce<Record<string, View[]>>((acc, view) => {
-    if (!acc[view.type]) acc[view.type] = []
-    acc[view.type].push(view)
+  const filteredViews = views.filter(v => `${v.title ?? ''} ${v.key}`.toLocaleLowerCase().includes(viewSearch.trim().toLocaleLowerCase()))
+  const visibleViews = filteredViews.slice(0, visibleCount)
+  const viewsByType = visibleViews.reduce<Record<string, View[]>>((acc, view) => {
+    const group = displayLevel(view) === 'L4' ? 'codeAdapted' : view.type
+    if (!acc[group]) acc[group] = []
+    acc[group].push(view)
     return acc
   }, {})
 
@@ -132,12 +137,15 @@ export function ViewSwitcherPanel({ onClose, onShowCreateView }: { onClose: () =
           maxHeight: 'calc(100vh - 80px)',
           overflowY: 'auto',
         }}>
+        <div style={{ padding: '10px 12px 4px' }}>
+          <input aria-label="Buscar visão" placeholder="Buscar visão..." value={viewSearch} onChange={e => { setViewSearch(e.target.value); setVisibleCount(60) }} style={{ width: '100%', padding: '8px', color: 'var(--color-text-primary)', background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)' }} />
+        </div>
         {/* Views grouped by type */}
         <div style={{ padding: '12px 0' }}>
           {Object.entries(viewsByType).map(([type, typeViews]) => (
             <div key={type}>
               <div className="flyout-label" style={{ padding: '4px 16px 6px', letterSpacing: '0.12em' }}>
-                {VIEW_TYPE_LABELS[type] ?? type}
+                {type === 'codeAdapted' ? 'Código (visão adaptada)' : VIEW_TYPE_LABELS[type] ?? type}
               </div>
               {typeViews.map((v) => {
                 const isActive = v.key === activeViewKey
@@ -159,7 +167,7 @@ export function ViewSwitcherPanel({ onClose, onShowCreateView }: { onClose: () =
                   >
                     {/* Level badge */}
                     <span style={{ fontSize: 'var(--text-xxs)', fontWeight: 800, padding: '2px 5px', borderRadius: 'var(--radius-sm)', background: isActive ? 'var(--color-accent-glow)' : 'var(--color-surface-3)', color: isActive ? 'var(--color-accent)' : 'var(--color-text-muted)', letterSpacing: '0.05em', flexShrink: 0, marginRight: 10 }}>
-                      {LEVEL_BADGE[v.type] ?? v.type.slice(0,2).toUpperCase()}
+                      {displayLevel(v)}
                     </span>
 
                     {/* Title / rename input */}
@@ -224,6 +232,10 @@ export function ViewSwitcherPanel({ onClose, onShowCreateView }: { onClose: () =
             </div>
           ))}
         </div>
+        <div role="status" style={{ padding:'4px 16px 10px', color:'var(--color-text-muted)', fontSize:'var(--text-xs)' }}>
+          {filteredViews.length === 0 ? 'Nenhuma visão encontrada.' : `Mostrando ${visibleViews.length} de ${filteredViews.length} visões`}
+        </div>
+        {visibleViews.length < filteredViews.length && <button type="button" onClick={() => setVisibleCount(n => n + 60)} style={{ width:'100%', padding:'10px', color:'var(--color-accent)', background:'transparent', border:0, cursor:'pointer' }}>Mostrar mais visões</button>}
         {/* Footer */}
         <div style={{ borderTop: '1px solid var(--color-border)' }}>
           <button

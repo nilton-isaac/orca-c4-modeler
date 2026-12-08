@@ -77,6 +77,13 @@ export function buildDrillableSet(workspace: Workspace): Set<string> {
   for (const v of workspace.views.componentViews) {
     if (v.containerId) drillable.add(v.containerId)
   }
+  for (const system of workspace.model.softwareSystems) {
+    for (const container of system.containers) {
+      for (const component of container.components) {
+        if (component.properties?.['orca.drillView'] && workspace.views.componentViews.some(v => v.key === component.properties['orca.drillView'])) drillable.add(component.id)
+      }
+    }
+  }
   return drillable
 }
 
@@ -151,7 +158,7 @@ export function buildNodes(
       data: {
         element,
         style,
-        childCount: getChildCount(element),
+        childCount: getChildCount(element) ?? (element.properties?.['orca.drillView'] && drillableIds.has(element.id) ? 0 : undefined),
         canDrill: drillableIds.has(element.id),
         onDrillIn,
         highlighted,

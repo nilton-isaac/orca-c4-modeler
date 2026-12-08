@@ -17,6 +17,7 @@ import DiskConflictBar from '@/components/layout/DiskConflictBar'
 import BottomHighlighterBar from '@/components/layout/highlighter/BottomHighlighterBar'
 import FlowPlaybackBar from '@/components/layout/FlowPlaybackBar'
 import FloatingZoomHud from '@/components/layout/FloatingZoomHud'
+import OrcaPageNavigator from '@/components/layout/OrcaPageNavigator'
 import MultiSelectBar from '@/components/layout/MultiSelectBar'
 import ConfirmDeleteDialog from '@/components/shared/ConfirmDeleteDialog'
 import ZoomConfirmDialog from '@/components/shared/ZoomConfirmDialog'
@@ -53,8 +54,9 @@ export default function App() {
   const location = useLocation()
 
   useKeyboardShortcuts()
-  useAutoSave()
-  useDiskWatch()
+  // O Orca gerencia o documento e seu salvamento.
+  // useAutoSave()
+  // useDiskWatch()
   useRouteSync()
   useRefreshRedirect()
 
@@ -107,6 +109,7 @@ export default function App() {
           </Suspense>
         )}
         <FloatingZoomHud />
+        <OrcaPageNavigator />
         <CanvasHints />
         <div id="c4hero-live" aria-live="polite" aria-atomic="true" className="sr-only" />
         <div className="commit-hash">v{__APP_VERSION__} · {__COMMIT_HASH__}</div>
